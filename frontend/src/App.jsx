@@ -1,0 +1,87 @@
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
+import ProtectedRoute from "./components/ProtectedRoute";
+import DashboardLayout from "./components/dashboard/DashboardLayout";
+import AdminDashboard from "./pages/dashboards/AdminDashboard";
+import FacultyDashboard from "./pages/dashboards/FacultyDashboard"
+import StudentDashboard from "./pages/dashboards/StudentDashboard";
+import FacultyProjectAssignment from "./pages/allocations/FacultyProjectAssignment";
+import AllocationLedger from "./pages/allocations/AllocationLedger";
+import { AuthProvider } from "./context/AuthContext";
+import ForgotPassword from "./pages/ForgotPassword";
+import DirectoryManagement from "./pages/directory/DirectoryManagement";
+import StudentProfile from "./pages/directory/StudentProfile";
+
+import "./App.css";
+
+function App() {
+    return (
+        <BrowserRouter>
+            <AuthProvider>
+                <Routes>
+
+                    {/* Public Routes */}
+                    <Route path="/" element={<Login />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+
+                    {/* Admin Routes */}
+                    <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+                        <Route element={<DashboardLayout />}>
+                            <Route
+                                path="/admin/dashboard"
+                                element={<AdminDashboard />}
+                            />
+                            <Route
+                                path="/admin/allocations"
+                                element={<AllocationLedger />}
+                            />
+                            <Route path="/admin/students" element={<DirectoryManagement role="STUDENT" />} />
+                            <Route path="/admin/faculty" element={<DirectoryManagement role="FACULTY" />} />
+                        </Route>
+                    </Route>
+
+                    {/* Faculty Routes */}
+                    <Route element={<ProtectedRoute allowedRoles={["FACULTY"]} />}>
+                        <Route element={<DashboardLayout />}>
+                            <Route
+                                path="/faculty/dashboard"
+                                element={<FacultyDashboard />}
+                            />
+                            <Route
+                                path="/faculty/assignments"
+                                element={<FacultyProjectAssignment />}
+                            />
+                            <Route
+                                path="/faculty/history"
+                                element={<AllocationLedger />}
+                            />
+                        </Route>
+                    </Route>
+
+                    {/* Student Routes */}
+                    <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
+                        <Route element={<DashboardLayout />}>
+                            <Route
+                                path="/student/dashboard"
+                                element={<StudentDashboard />}
+                            />
+                            <Route path="/student/profile" element={<StudentProfile />} />
+                        </Route>
+                    </Route>
+
+                    {/* Unauthorized */}
+                    <Route
+                        path="/unauthorized"
+                        element={<h1>403 - Access Denied</h1>}
+                    />
+
+                </Routes>
+            </AuthProvider>
+        </BrowserRouter>
+    );
+}
+
+export default App;
